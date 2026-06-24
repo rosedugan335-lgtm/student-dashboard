@@ -10,10 +10,33 @@ class TodoController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $todos = Todo::orderBy('created_date', 'desc')->get();
-        return view('todos.index', compact('todos'));
+        $priority = $request->query('priority');
+        $status = $request->query('status');
+
+        // Validate filter values against allow-lists
+        $validPriorities = ['normal', 'medium', 'high'];
+        $validStatuses = ['pending', 'completed'];
+
+        if ($priority !== null && !in_array($priority, $validPriorities, true)) {
+            $priority = null;
+        }
+        if ($status !== null && !in_array($status, $validStatuses, true)) {
+            $status = null;
+        }
+
+        $todos = Todo::query()
+            ->when($priority, function ($query, $priority) {
+                $query->where('priority', $priority);
+            })
+            ->when($status !== null, function ($query) use ($status) {
+                $query->where('is_completed', $status === 'completed');
+            })
+            ->orderBy('created_date', 'desc')
+            ->get();
+
+        return view('todos.index', compact('todos', 'priority', 'status'));
     }
 
     /**

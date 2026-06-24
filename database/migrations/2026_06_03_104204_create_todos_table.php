@@ -21,12 +21,4 @@ return new class extends Migration
             $table->timestamp('modified_date')->nullable();
         });
     }
-
-    /**
-     * Reverse the migrations.
-     */
-    /*public function down(): void
-    {
-        Schema::dropIfExists('todos');
-    }*/
 };
